@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>酷炫抽奖系统</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🎉 酷炫抽奖系统 🎉</h1>
+        </header>
+
+        <main class="main-content">
+            <!-- 文件上传区域 -->
+            <section class="upload-section">
+                <div class="upload-area">
+                    <div class="upload-icon">📁</div>
+                    <p>拖拽员工文件到这里或点击选择</p>
+                    <input type="file" id="fileInput" accept=".txt,.csv" />
+                    <button id="uploadBtn">选择文件</button>
+                </div>
+                <div class="file-info">
+                    <span id="fileName">未选择文件</span>
+                    <span id="employeeCount">员工数量: 0</span>
+                </div>
+            </section>
+
+            <!-- 抽奖设置区域 -->
+            <section class="settings-section">
+                <div class="prize-settings">
+                    <div class="prize-item">
+                        <label>特等奖人数:</label>
+                        <input type="number" id="specialPrize" min="0" max="10" value="1">
+                    </div>
+                    <div class="prize-item">
+                        <label>一等奖人数:</label>
+                        <input type="number" id="firstPrize" min="0" max="20" value="3">
+                    </div>
+                    <div class="prize-item">
+                        <label>二等奖人数:</label>
+                        <input type="number" id="secondPrize" min="0" max="50" value="10">
+                    </div>
+                    <div class="prize-item">
+                        <label>三等奖人数:</label>
+                        <input type="number" id="thirdPrize" min="0" max="100" value="20">
+                    </div>
+                </div>
+            </section>
+
+            <!-- 抽奖显示区域 -->
+            <section class="lottery-section">
+                <div class="prize-selector">
+                    <button class="prize-btn active" data-prize="special">特等奖</button>
+                    <button class="prize-btn" data-prize="first">一等奖</button>
+                    <button class="prize-btn" data-prize="second">二等奖</button>
+                    <button class="prize-btn" data-prize="third">三等奖</button>
+                </div>
+
+                <div class="lottery-display">
+                    <div class="wheel-container">
+                        <div class="wheel" id="wheel">
+                            <div class="wheel-inner">
+                                <div class="name-display" id="nameDisplay">准备抽奖</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="control-buttons">
+                        <button id="startBtn" class="start-btn">开始抽奖</button>
+                        <button id="stopBtn" class="stop-btn" disabled>停止抽奖</button>
+                        <button id="resetBtn" class="reset-btn">重置抽奖</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 获奖名单显示 -->
+            <section class="results-section">
+                <div class="results-tabs">
+                    <button class="tab-btn active" data-tab="special">特等奖</button>
+                    <button class="tab-btn" data-tab="first">一等奖</button>
+                    <button class="tab-btn" data-tab="second">二等奖</button>
+                    <button class="tab-btn" data-tab="third">三等奖</button>
+                </div>
+                
+                <div class="results-content">
+                    <div class="result-tab active" id="special-result">
+                        <h3>特等奖获奖名单</h3>
+                        <div class="winner-list" id="special-winners"></div>
+                    </div>
+                    <div class="result-tab" id="first-result">
+                        <h3>一等奖获奖名单</h3>
+                        <div class="winner-list" id="first-winners"></div>
+                    </div>
+                    <div class="result-tab" id="second-result">
+                        <h3>二等奖获奖名单</h3>
+                        <div class="winner-list" id="second-winners"></div>
+                    </div>
+                    <div class="result-tab" id="third-result">
+                        <h3>三等奖获奖名单</h3>
+                        <div class="winner-list" id="third-winners"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
