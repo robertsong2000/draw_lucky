@@ -1,0 +1,85 @@
+# 依赖文件
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# 构建输出
+dist/
+build/
+*.min.js
+*.min.css
+
+# 编辑器文件
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 操作系统文件
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# 日志文件
+*.log
+
+# 环境变量
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# 缓存文件
+.cache/
+*.cache
+*.tmp
+*.temp
+
+# 测试覆盖率报告
+coverage/
+.nyc_output/
+
+# 包管理器锁文件
+package-lock.json
+yarn.lock
+
+# TypeScript
+*.tsbuildinfo
+
+# 备份文件
+*.bak
+*.backup
+
+# 临时文件
+temp/
+tmp/
+
+# 压缩文件
+*.zip
+*.rar
+*.7z
+*.tar
+*.gz
+
+# 图片优化工具生成的文件
+*.optimized.*
+*.min.*
+
+# 浏览器自动生成的文件
+*.autosave
+
+# 上传的测试文件
+test-employees.*
+demo-employees.*
+sample-employees.*
+
+# 开发服务器
+.dev/
+.development/
