@@ -38,6 +38,10 @@ class LotterySystem {
         // 奖项选择按钮
         this.prizeButtons = document.querySelectorAll('.prize-btn');
         
+        // 状态显示
+        this.currentPrizeName = document.getElementById('currentPrizeName');
+        this.remainingSlots = document.getElementById('remainingSlots');
+        
         // 结果显示
         this.resultTabs = document.querySelectorAll('.result-tab');
         this.tabButtons = document.querySelectorAll('.tab-btn');
@@ -145,6 +149,9 @@ class LotterySystem {
             btn.classList.toggle('active', btn.dataset.prize === prizeType);
         });
         
+        // 更新状态显示
+        this.updatePrizeStatus();
+        
         // 更新开始按钮状态
         this.updateStartButton();
     }
@@ -156,6 +163,27 @@ class LotterySystem {
         this.startBtn.disabled = this.isDrawing || 
                                  this.availableEmployees.length === 0 || 
                                  currentWinners >= maxWinners;
+        
+        this.updatePrizeStatus();
+    }
+    
+    updatePrizeStatus() {
+        const prizeName = this.getPrizeName(this.currentPrize);
+        const maxWinners = this.getMaxWinners(this.currentPrize);
+        const currentWinners = this.winners[this.currentPrize].length;
+        const remaining = Math.max(0, maxWinners - currentWinners);
+        
+        this.currentPrizeName.textContent = prizeName;
+        this.remainingSlots.textContent = remaining;
+        
+        // 根据剩余名额改变颜色
+        if (remaining === 0) {
+            this.remainingSlots.style.color = '#f44336';
+        } else if (remaining <= 2) {
+            this.remainingSlots.style.color = '#ff9800';
+        } else {
+            this.remainingSlots.style.color = '#4CAF50';
+        }
     }
 
     getMaxWinners(prizeType) {
@@ -174,15 +202,33 @@ class LotterySystem {
             return;
         }
         
+        const maxWinners = this.getMaxWinners(this.currentPrize);
+        const currentWinners = this.winners[this.currentPrize].length;
+        const remainingWinners = maxWinners - currentWinners;
+        
+        if (remainingWinners <= 0) {
+            this.showNotification('该奖项已抽取完毕！', 'warning');
+            return;
+        }
+        
         this.isDrawing = true;
         this.startBtn.disabled = true;
         this.stopBtn.disabled = false;
         this.wheel.classList.add('spinning');
         
-        // 开始随机显示名字
+        // 开始随机显示名字（显示多个名字）
         this.drawInterval = setInterval(() => {
-            const randomIndex = Math.floor(Math.random() * this.availableEmployees.length);
-            this.nameDisplay.textContent = this.availableEmployees[randomIndex];
+            const displayNames = [];
+            const displayCount = Math.min(remainingWinners, 6); // 最多显示6个名字
+            
+            for (let i = 0; i < displayCount; i++) {
+                const randomIndex = Math.floor(Math.random() * this.availableEmployees.length);
+                displayNames.push(this.availableEmployees[randomIndex]);
+            }
+            
+            this.nameDisplay.innerHTML = displayNames.map((name, index) => 
+                `<div class="drawing-name" style="animation-delay: ${index * 0.1}s">${name}</div>`
+            ).join('');
         }, 100);
     }
 
@@ -193,17 +239,31 @@ class LotterySystem {
         clearInterval(this.drawInterval);
         this.wheel.classList.remove('spinning');
         
-        // 随机选择获奖者
-        const randomIndex = Math.floor(Math.random() * this.availableEmployees.length);
-        const winner = this.availableEmployees[randomIndex];
+        const maxWinners = this.getMaxWinners(this.currentPrize);
+        const currentWinners = this.winners[this.currentPrize].length;
+        const remainingWinners = maxWinners - currentWinners;
         
-        this.nameDisplay.textContent = winner;
+        if (remainingWinners <= 0) {
+            this.showNotification('该奖项已抽取完毕！', 'warning');
+            return;
+        }
+        
+        // 批量抽取获奖者
+        const newWinners = [];
+        const actualWinners = Math.min(remainingWinners, this.availableEmployees.length);
+        
+        for (let i = 0; i < actualWinners; i++) {
+            const randomIndex = Math.floor(Math.random() * this.availableEmployees.length);
+            const winner = this.availableEmployees[randomIndex];
+            newWinners.push(winner);
+            this.availableEmployees.splice(randomIndex, 1);
+        }
         
         // 添加到获奖名单
-        this.winners[this.currentPrize].push(winner);
+        this.winners[this.currentPrize].push(...newWinners);
         
-        // 从可用员工中移除
-        this.availableEmployees.splice(randomIndex, 1);
+        // 显示获奖者（逐个显示动画）
+        this.displayWinnersWithAnimation(newWinners);
         
         // 更新显示
         this.updateWinnerDisplay(this.currentPrize);
@@ -214,12 +274,33 @@ class LotterySystem {
         // 更新按钮状态
         this.stopBtn.disabled = true;
         this.updateStartButton();
+        this.updatePrizeStatus();
         
-        // 播放获奖音效（如果需要）
+        // 播放获奖音效
         this.playWinnerSound();
         
         // 显示获奖消息
-        this.showNotification(`恭喜 ${winner} 获得${this.getPrizeName(this.currentPrize)}！`, 'success');
+        const prizeName = this.getPrizeName(this.currentPrize);
+        this.showNotification(`恭喜以下员工获得${prizeName}：${newWinners.join('、')}！`, 'success');
+    }
+
+    displayWinnersWithAnimation(winners) {
+        this.nameDisplay.innerHTML = '';
+        
+        winners.forEach((winner, index) => {
+            setTimeout(() => {
+                const winnerElement = document.createElement('div');
+                winnerElement.className = 'winner-reveal';
+                winnerElement.textContent = winner;
+                winnerElement.style.animationDelay = `${index * 0.3}s`;
+                this.nameDisplay.appendChild(winnerElement);
+                
+                // 为每个获奖者播放音效
+                setTimeout(() => {
+                    this.playWinnerSound();
+                }, index * 300);
+            }, index * 500);
+        });
     }
 
     getPrizeName(prizeType) {
@@ -273,8 +354,12 @@ class LotterySystem {
         
         // 重置显示
         this.nameDisplay.textContent = '准备抽奖';
+        this.nameDisplay.innerHTML = '准备抽奖';
         this.startBtn.disabled = this.employees.length === 0;
         this.stopBtn.disabled = true;
+        
+        // 重置状态显示
+        this.updatePrizeStatus();
         
         // 清空获奖名单显示
         Object.keys(this.winnerLists).forEach(prize => {
